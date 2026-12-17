@@ -7,6 +7,7 @@ func wjson_get_frac(str.json borrow_cstr, str.key borrow_cstr) -> frac = wjson_g
 func wjson_get_bool(str.json borrow_cstr, str.key borrow_cstr) -> int = wjson_get_bool
 func wjson_get_obj(str.json borrow_cstr, str.key borrow_cstr) -> str = wjson_get_obj copy_cstr
 func wjson_has(str.json borrow_cstr, str.key borrow_cstr) -> int = wjson_has
+func wjson_is_valid(str.json borrow_cstr) -> int = wjson_is_valid
 
 func wjson_new() -> void = wjson_new
 func wjson_add_str(str.key borrow_cstr, str.val borrow_cstr) -> void = wjson_add_str
@@ -20,11 +21,13 @@ func wjson_arr_len(str.json borrow_cstr) -> int = wjson_arr_len
 func wjson_arr_str(str.json borrow_cstr, int.idx) -> str = wjson_arr_str copy_cstr
 func wjson_arr_int(str.json borrow_cstr, int.idx) -> int = wjson_arr_int
 func wjson_arr_frac(str.json borrow_cstr, int.idx) -> frac = wjson_arr_frac
+func wjson_arr_bool(str.json borrow_cstr, int.idx) -> int = wjson_arr_bool
 func wjson_arr_obj(str.json borrow_cstr, int.idx) -> str = wjson_arr_obj copy_cstr
 
 func wjson_arr_new() -> void = wjson_arr_new
 func wjson_arr_add_str(str.val borrow_cstr) -> void = wjson_arr_add_str
 func wjson_arr_add_int(int.val) -> void = wjson_arr_add_int
 func wjson_arr_add_frac(frac.val) -> void = wjson_arr_add_frac
+func wjson_arr_add_bool(int.val) -> void = wjson_arr_add_bool
 func wjson_arr_add_raw(str.raw_json borrow_cstr) -> void = wjson_arr_add_raw
 func wjson_arr_build() -> str = wjson_arr_build copy_cstr

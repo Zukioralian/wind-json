@@ -240,6 +240,14 @@ double wjson_arr_frac(const char *json, int idx) {
     return atof(p);
 }
 
+int wjson_arr_bool(const char *json, int idx) {
+    const char *p = arr_elem(json, idx);
+    if (!p) return -1;
+    if (strncmp(p, "true", 4) == 0) return 1;
+    if (strncmp(p, "false", 5) == 0) return 0;
+    return -1;
+}
+
 const char *wjson_arr_obj(const char *json, int idx) {
     g_obj[0] = '\0';
     const char *p = arr_elem(json, idx);
@@ -288,6 +296,13 @@ void wjson_arr_add_frac(double val) {
     g_arr_has = 1;
 }
 
+void wjson_arr_add_bool(int val) {
+    char item[16];
+    snprintf(item, sizeof item, "%s%s", g_arr_has ? "," : "", val ? "true" : "false");
+    strncat(g_arr, item, sizeof g_arr - strlen(g_arr) - 2);
+    g_arr_has = 1;
+}
+
 void wjson_arr_add_raw(const char *raw_json) {
     if (!raw_json) return;
     char item[4096];
@@ -300,4 +315,44 @@ const char *wjson_arr_build(void) {
     static char res[8196];
     snprintf(res, sizeof res, "%s]", g_arr[0] ? g_arr : "[");
     return res;
+}
+
+int wjson_is_valid(const char *json) {
+    if (!json) return 0;
+    const char *p = json;
+    while (*p && isspace((unsigned char)*p)) p++;
+    if (*p != '{' && *p != '[') return 0;
+
+    char stack[256];
+    int top = 0;
+    int in_str = 0;
+    int esc = 0;
+
+    while (*p) {
+        char c = *p++;
+        if (in_str) {
+            if (esc) {
+                esc = 0;
+            } else if (c == '\\') {
+                esc = 1;
+            } else if (c == '"') {
+                in_str = 0;
+            }
+            continue;
+        }
+        if (c == '"') {
+            in_str = 1;
+        } else if (c == '{' || c == '[') {
+            if (top >= (int)sizeof(stack)) return 0;
+            stack[top++] = (c == '{') ? '}' : ']';
+        } else if (c == '}' || c == ']') {
+            if (top == 0 || stack[top - 1] != c) return 0;
+            top--;
+            if (top == 0) {
+                while (*p && isspace((unsigned char)*p)) p++;
+                return *p == '\0' ? 1 : 0;
+            }
+        }
+    }
+    return (!in_str && top == 0) ? 1 : 0;
 }
